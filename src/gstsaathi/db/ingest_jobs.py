@@ -84,10 +84,20 @@ class IngestRepository:
         ]
 
     async def failed_records(self) -> list[dict]:
-        """Manifest records of everything in the dead-letter list, each URL once."""
-        stmt = select(IngestItem.record).where(IngestItem.status == "failed")
-        rows = await self.session.scalars(stmt.order_by(IngestItem.updated_at.desc()))
-        return list({record["url"]: record for record in rows}.values())
+        """Return retryable failed records, with each URL included only once."""
+        stmt = (
+            select(IngestItem)
+            .where(
+                IngestItem.status == "failed",
+                (
+                    IngestItem.error.like("gave up after %")
+                    | IngestItem.error.like("gave up: started %")
+                ),
+            )
+            .order_by(IngestItem.updated_at.desc())
+        )
+        rows = await self.session.scalars(stmt)
+        return list({row.record["url"]: row.record for row in rows}.values())
 
     async def open_item_ids(self) -> list[int]:
         """Items that should be in the queue. Used to queue them again after Redis lost them."""
