@@ -103,7 +103,15 @@ class FakeIngestRepo:
                 "path": "data/raw/x/bad.pdf",
                 "attempts": 3,
                 "error": "parse: corrupt",
-            }
+            },
+            {
+                "item": 8,
+                "job_id": "old",
+                "url": "https://x.test/retry.pdf",
+                "path": "data/raw/x/retry.pdf",
+                "attempts": 3,
+                "error": "gave up after 3 tries: LLMUnavailable: temporary error",
+            },
         ]
 
     async def known_ids(self):
@@ -121,10 +129,18 @@ class FakeIngestRepo:
         return {"job_id": job_id, "status": "working", "counts": counts | {"failed": 0}}
 
     async def dead_letter(self, *, job_id=None, limit=50):
-        return self.failed[:limit]
+        items = self.failed
+        if job_id:
+            items = [item for item in items if item["job_id"] == job_id]
+        return items[:limit]
 
     async def failed_records(self):
-        return [{"url": item["url"], "path": item["path"]} for item in self.failed]
+        retryable = [
+            item
+            for item in self.failed
+            if item["error"].startswith(("gave up after ", "gave up: started "))
+        ]
+        return [{"url": item["url"], "path": item["path"]} for item in retryable]
 
 
 def manifest_line(n: int, **changes) -> dict:
