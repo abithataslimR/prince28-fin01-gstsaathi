@@ -527,6 +527,7 @@ The D09 instructions require checking at least five extracted records against th
 - I checked the database and confirmed that document IDs were not duplicated.
 - I generated docs/INGEST_REPORT.md to report the actual database, queue, extraction and failure metrics.
 
+
 ## D09 · Prompt versions compared
 
 <!-- prompts:start -->
@@ -605,3 +606,20 @@ Spot checks (5 per strategy, seed 11). For each: could it answer a question on i
 - Question 1 ("What is the GST rate on centrifugal pumps today?"): structure chunk 214 (page 39), fixed chunk 987 (pages 39–40). Fixed is more directly relevant because it includes the HSN 8413 centrifugal-pump entry, but the extracted text shown does not include the rate itself.
 - I chose the **fixed** strategy because all chunks stay within the 400-token limit, and fixed chunk 987 contains the relevant HSN 8413 centrifugal-pump entry.
 - Chunk size: **400 tokens**, because it keeps chunks manageable while preserving useful context.
+
+## D07 · Parser comparison
+
+<!-- parsers:start -->
+| File | Parsers (A / B) | Pages | A found | B found | Time (A / B) | Better, why |
+|---|---|---|---|---|---|---|
+| circular-122-41-2019-gst-1002944.pdf | PyMuPDF / pypdf | 5 | 10,103 chars, 9 headings, 0 tables | 9,946 chars, 0 headings, 0 tables | 3.08 s / 1.13 s | |
+| circular-228-22-2024-gst-1003223.pdf | PyMuPDF / pypdf | - | FAILED: no_text_layer | FAILED: no_text_layer | 0.01 s / 0.01 s | |
+| 266209.pdf | PyMuPDF / pypdf | 127 | 375,461 chars, 19 headings, 132 tables | 357,154 chars, 0 headings, 0 tables | 98.05 s / 28.64 s | |
+| circular-266-12-2026-gst.pdf | PyMuPDF / pypdf | 5 | 1,982 chars, 9 headings, 0 tables | 1,931 chars, 0 headings, 0 tables | 0.11 s / 0.10 s | |
+| 266210.pdf | PyMuPDF / pypdf | 77 | 137,162 chars, 143 headings, 87 tables | 135,691 chars, 0 headings, 0 tables | 20021.65 s / 7.76 s | |
+| circular-128-47-2019-gst-1002938.pdf | PyMuPDF / pypdf | 2 | 4,662 chars, 37 headings, 0 tables | 4,457 chars, 0 headings, 0 tables | 0.65 s / 0.58 s | |
+| circular-229-23-2024-gst-1003224.pdf | PyMuPDF / pypdf | - | FAILED: no_text_layer | FAILED: no_text_layer | 0.03 s / 0.01 s | |
+| 266219.pdf | PyMuPDF / pypdf | 33 | 78,936 chars, 76 headings, 39 tables | 68,227 chars, 0 headings, 0 tables | 10.23 s / 2.45 s | |
+| circular-56-30-2018-gst-1003010.pdf | PyMuPDF / pypdf | 6 | 12,869 chars, 36 headings, 0 tables | 12,560 chars, 0 headings, 0 tables | 0.08 s / 0.17 s | |
+| circular-no-247-04-2025-9ad85c95.pdf | PyMuPDF / pypdf | - | FAILED: no_text_layer | FAILED: no_text_layer | 0.10 s / 0.01 s | |
+<!-- parsers:end -->
