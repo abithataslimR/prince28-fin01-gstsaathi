@@ -490,22 +490,23 @@ The D09 instructions require checking at least five extracted records against th
 
 ### D10 · Queue and worker
 
-- First run: 10 documents queued, finished in 230 s. Done 6, skipped 0, failed 4.
-- Pace: 23 s per document (INGEST_RPM = 12, INGEST_CONCURRENCY = 2).
+- First run: 10 documents queued, finished in approximately 230 s. Done 6, skipped 0, failed 4.
+- Pace: approximately 23 s per document (INGEST_RPM = 12, INGEST_CONCURRENCY = 2).
 
 ### Kill test
 
-- Queued: 20. At the kill: queued **not recorded**, running **not recorded**, done **not recorded**, failed **not recorded**.
+- Queued: 20. At the kill: queued not recorded, running not recorded, done not recorded, failed not recorded.
 - After the new worker: done 10 + skipped 0 + failed 10 = 20.
-- Documents in the database: 98, different IDs: 98.
-- The interrupted items came back after **exact time not recorded**. Why that long: worker recovery and retry processing.
+- Documents in the database at the time of the test: 98, different IDs: 98.
+- The interrupted items came back after an exact time that was not recorded. Why that long: worker recovery and retry processing.
 - Why nothing was doubled: The database contained 98 documents with 98 distinct IDs, confirming no duplicate document IDs.
 
 ### Dead-letter list
 
 | Stage (parse / extract / download / gave up) | Items | What I did |
-|---|---|---|
-| Multiple failure reasons | 32 total in the generated report | Recorded in docs/INGEST_REPORT.md |
+|---|---:|---|
+| Gave up after 3 tries | 32 | Recorded exhausted retries in the dead-letter list. |
+| Download blocked | 5 | Recorded robots.txt restrictions and respected the website's crawling rules. |
 
 ### Live ingestion
 
@@ -514,9 +515,42 @@ The D09 instructions require checking at least five extracted records against th
 
 ### Week 2 against Monday's estimate
 
-- docs/CAPACITY.md said: 1,562 pages, 824,426 tokens. docs/INGEST_REPORT.md says: 369 pages, 223,546 tokens.
-- The actual numbers are lower because only 98 documents have been ingested so far, compared with the original 300 files.
+- docs/CAPACITY.md said: 1,562 pages, 824,426 tokens. docs/INGEST_REPORT.md currently says: 331 pages, 206,189 tokens.
+- The difference: 1,231 fewer pages and 618,237 fewer tokens.
+- Reason: The current database contains 88 documents, compared with the original target of 300 files. The actual ingested corpus is smaller than the capacity estimate.
 
 ### One thing that went wrong today, and how I fixed it
 
-- The worker encountered API rate limits and some downloads were blocked. I restarted the worker, checked the job results, and verified that document IDs were not duplicated.
+- The worker encountered API rate limits, and some downloads were blocked by robots.txt.
+- I restarted the worker and checked the job results.
+- Failed items were retried, and items that exhausted their retries were recorded in the dead-letter list.
+- I checked the database and confirmed that document IDs were not duplicated.
+- I generated docs/INGEST_REPORT.md to report the actual database, queue, extraction and failure metrics.
+
+## D09 · Prompt versions compared
+
+<!-- prompts:start -->
+
+| Prompt version | Correct | Accuracy | Invalid replies | Avg tokens in |
+|---|---|---|---|---|
+| classify_v1 | 12/20 | 60% | 1 | 107 |
+| classify_v2 | 18/20 | 90% | 1 | 272 |
+| classify_v3 | 18/20 | 90% | 0 | 390 |
+| classify_v4 | 20/20 | 100% | 0 | 392 |
+
+<!-- prompts:end -->
+
+## Answer key
+
+| # | Source / location |
+|---|---|
+| 1 | Notification 9/2025-Central Tax (Rate), doc 31, page 39 |
+| 2 | Same notification, doc 31, page 1 |
+| 3 | Same notification, doc 31, page 56 |
+| 4 | CGST Act, Section 16 (external source) |
+| 5 | GST Portal, GSTR-1 and GSTR-3B guides (external) |
+| 6 | Private agreement unavailable; must not guess |
+| 7 | IGST Act, Sections 7 and 8 (external) |
+| 8 | GST Portal, GSTR-2B FAQ (external) |
+| 9 | GST e-Invoice glossary and IRP guidance (external) |
+| 10 | CBIC Tax Information Portal (external) |
