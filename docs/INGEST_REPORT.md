@@ -1,29 +1,29 @@
 # Ingestion report
 
 <!-- generated:start -->
-_Generated 27 Nov 2026 15:14 from the database._
+_Generated 30 Nov 2026 15:11 from the database._
 
 | What | Count |
 |---|---|
-| Documents in the database | 98 |
-| Pages | 369 |
-| Tokens of text (characters ÷ 4) | 223,546 |
+| Documents in the database | 88 |
+| Pages | 331 |
+| Tokens of text (characters divided by 4) | 206,189 |
 | Files the parser gave up on | 0 |
-| Documents with an extracted record | 68 |
+| Documents with an extracted record | 66 |
 | Documents whose extraction failed | 0 |
 
 | Queue | Count |
 |---|---|
-| Ingest jobs started | 7 |
+| Ingest jobs started | 8 |
 | Items finished (done or skipped) | 55 |
 | Items that needed more than one try | 47 |
-| Items in the dead-letter list | 32 |
+| Items in the dead-letter list | 37 |
 
-Model calls for extraction: 245 · tokens in 215,717 · tokens out 96,436 · cost at list price Rs 3.98
+Model calls for extraction: 245 | tokens in 215,717 | tokens out 96,436 | cost (INR) Rs 3.98
 
-Last job `7e413521066f41fab495c52be9d886a7`: 17 requested, 2 ok, 15 failed, 5.2 minutes.
+Last job `a54ac76f842748408ab5eef6cd9d18cb`: 5 requested, 0 ok, 5 failed, 0.3 minutes.
 
-Dead-letter list by stage: gave up after 3 tries 32
+Dead-letter list by stage: gave up after 3 tries 32, download blocked 5
 <!-- generated:end -->
 
 ## What I learnt

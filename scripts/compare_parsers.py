@@ -53,11 +53,20 @@ def measure(parser, path: Path) -> dict:
 
 def pick_files() -> list[Path]:
     """Default choice: the 10 biggest PDF and HTML files (or text files if there are none)."""
-    records = [json.loads(ln) for ln in MANIFEST.read_text(encoding="utf-8").splitlines() if ln]
-    files = {r["path"]: r.get("bytes", 0) for r in records if r.get("status") == "downloaded"}
-    by_size = sorted((p for p in files if Path(p).is_file()), key=lambda p: -files[p])
-    rich = [p for p in by_size if Path(p).suffix.lower() in {".pdf", ".html", ".htm"}]
-    return [Path(p) for p in (rich or by_size)[:10]]
+    records = [
+        json.loads(line) for line in MANIFEST.read_text(encoding="utf-8").splitlines() if line
+    ]
+    files = {
+        record["path"]: record.get("bytes", 0)
+        for record in records
+        if record.get("status") == "downloaded"
+    }
+    by_size = sorted(
+        (path for path in files if Path(path).is_file()),
+        key=lambda path: -files[path],
+    )
+    rich = [path for path in by_size if Path(path).suffix.lower() in {".pdf", ".html", ".htm"}]
+    return [Path(path) for path in (rich or by_size)[:10]]
 
 
 def cells(result: dict) -> str:
@@ -70,8 +79,10 @@ def main() -> int:
     sys.stdout.reconfigure(errors="replace")
     files = [Path(arg) for arg in sys.argv[1:]] or pick_files()
     rows = []
+
     for path in files:
         suffix = path.suffix.lower()
+
         if suffix == ".pdf":
             a = measure(parse_file, path)
             b = measure(lambda p: parse_file(p, pdf_parser="pypdf"), path)
@@ -83,14 +94,21 @@ def main() -> int:
                 "trafilatura / strip tags",
             )
         else:
-            a, b, names = measure(parse_file, path), None, "plain (check headings by eye)"
+            a, b, names = (
+                measure(parse_file, path),
+                None,
+                "plain (check headings by eye)",
+            )
+
         pages = a.get("pages", "-")
         speed = f"{a['seconds']:.2f} s" + (f" / {b['seconds']:.2f} s" if b else "")
+
         rows.append(
-            f"| {path.name[:48]} | {names} | {pages} | {cells(a)} | {cells(b) if b else '-'} "
-            f"| {speed} | |"
+            f"| {path.name[:48]} | {names} | {pages} | "
+            f"{cells(a)} | {cells(b) if b else '-'} | {speed} | |"
         )
         print(rows[-1])
+
     table = "\n".join(
         [
             START,
@@ -100,11 +118,14 @@ def main() -> int:
             END,
         ]
     )
+
     text = NOTES.read_text(encoding="utf-8") if NOTES.exists() else "# Notes\n"
+
     if START in text and END in text:
         text = text[: text.index(START)] + table + text[text.index(END) + len(END) :]
     else:
         text = text.rstrip() + "\n\n## D07 · Parser comparison\n\n" + table + "\n"
+
     NOTES.write_text(text, encoding="utf-8")
     print(f"compared {len(rows)} files -> table written to NOTES.md (fill in the last column)")
     return 0
