@@ -490,22 +490,23 @@ The D09 instructions require checking at least five extracted records against th
 
 ### D10 · Queue and worker
 
-- First run: 10 documents queued, finished in 230 s. Done 6, skipped 0, failed 4.
-- Pace: 23 s per document (INGEST_RPM = 12, INGEST_CONCURRENCY = 2).
+- First run: 10 documents queued, finished in approximately 230 s. Done 6, skipped 0, failed 4.
+- Pace: approximately 23 s per document (INGEST_RPM = 12, INGEST_CONCURRENCY = 2).
 
 ### Kill test
 
-- Queued: 20. At the kill: queued **not recorded**, running **not recorded**, done **not recorded**, failed **not recorded**.
+- Queued: 20. At the kill: queued not recorded, running not recorded, done not recorded, failed not recorded.
 - After the new worker: done 10 + skipped 0 + failed 10 = 20.
-- Documents in the database: 98, different IDs: 98.
-- The interrupted items came back after **exact time not recorded**. Why that long: worker recovery and retry processing.
+- Documents in the database at the time of the test: 98, different IDs: 98.
+- The interrupted items came back after an exact time that was not recorded. Why that long: worker recovery and retry processing.
 - Why nothing was doubled: The database contained 98 documents with 98 distinct IDs, confirming no duplicate document IDs.
 
 ### Dead-letter list
 
 | Stage (parse / extract / download / gave up) | Items | What I did |
-|---|---|---|
-| Multiple failure reasons | 32 total in the generated report | Recorded in docs/INGEST_REPORT.md |
+|---|---:|---|
+| Gave up after 3 tries | 32 | Recorded exhausted retries in the dead-letter list. |
+| Download blocked | 5 | Recorded robots.txt restrictions and respected the website's crawling rules. |
 
 ### Live ingestion
 
@@ -514,29 +515,17 @@ The D09 instructions require checking at least five extracted records against th
 
 ### Week 2 against Monday's estimate
 
-- docs/CAPACITY.md said: 1,562 pages, 824,426 tokens. docs/INGEST_REPORT.md says: 369 pages, 223,546 tokens.
-- The actual numbers are lower because only 98 documents have been ingested so far, compared with the original 300 files.
+- docs/CAPACITY.md said: 1,562 pages, 824,426 tokens. docs/INGEST_REPORT.md currently says: 331 pages, 206,189 tokens.
+- The difference: 1,231 fewer pages and 618,237 fewer tokens.
+- Reason: The current database contains 88 documents, compared with the original target of 300 files. The actual ingested corpus is smaller than the capacity estimate.
 
 ### One thing that went wrong today, and how I fixed it
 
-- The worker encountered API rate limits and some downloads were blocked. I restarted the worker, checked the job results, and verified that document IDs were not duplicated.
-
-## D07 · Parser comparison
-
-<!-- parsers:start -->
-| File | Parsers (A / B) | Pages | A found | B found | Time (A / B) | Better, why |
-|---|---|---|---|---|---|---|
-| circular-122-41-2019-gst-1002944.pdf | PyMuPDF / pypdf | 5 | 10,103 chars, 9 headings, 0 tables | 9,946 chars, 0 headings, 0 tables | 3.08 s / 1.13 s | |
-| circular-228-22-2024-gst-1003223.pdf | PyMuPDF / pypdf | - | FAILED: no_text_layer | FAILED: no_text_layer | 0.01 s / 0.01 s | |
-| 266209.pdf | PyMuPDF / pypdf | 127 | 375,461 chars, 19 headings, 132 tables | 357,154 chars, 0 headings, 0 tables | 98.05 s / 28.64 s | |
-| circular-266-12-2026-gst.pdf | PyMuPDF / pypdf | 5 | 1,982 chars, 9 headings, 0 tables | 1,931 chars, 0 headings, 0 tables | 0.11 s / 0.10 s | |
-| 266210.pdf | PyMuPDF / pypdf | 77 | 137,162 chars, 143 headings, 87 tables | 135,691 chars, 0 headings, 0 tables | 20021.65 s / 7.76 s | |
-| circular-128-47-2019-gst-1002938.pdf | PyMuPDF / pypdf | 2 | 4,662 chars, 37 headings, 0 tables | 4,457 chars, 0 headings, 0 tables | 0.65 s / 0.58 s | |
-| circular-229-23-2024-gst-1003224.pdf | PyMuPDF / pypdf | - | FAILED: no_text_layer | FAILED: no_text_layer | 0.03 s / 0.01 s | |
-| 266219.pdf | PyMuPDF / pypdf | 33 | 78,936 chars, 76 headings, 39 tables | 68,227 chars, 0 headings, 0 tables | 10.23 s / 2.45 s | |
-| circular-56-30-2018-gst-1003010.pdf | PyMuPDF / pypdf | 6 | 12,869 chars, 36 headings, 0 tables | 12,560 chars, 0 headings, 0 tables | 0.08 s / 0.17 s | |
-| circular-no-247-04-2025-9ad85c95.pdf | PyMuPDF / pypdf | - | FAILED: no_text_layer | FAILED: no_text_layer | 0.10 s / 0.01 s | |
-<!-- parsers:end -->
+- The worker encountered API rate limits and some downloads were blocked by robots.txt.
+- I restarted the worker and checked the job results.
+- Failed items were retried, and items that exhausted their retries were recorded in the dead-letter list.
+- I checked the database and confirmed that document IDs were not duplicated.
+- I generated docs/INGEST_REPORT.md to report the actual database, queue, extraction and failure metrics.
 
 ## D09 · Prompt versions compared
 
@@ -550,3 +539,18 @@ The D09 instructions require checking at least five extracted records against th
 | classify_v4 | 20/20 | 100% | 0 | 392 |
 
 <!-- prompts:end -->
+
+## Answer key
+
+| # | Source / location |
+|---|---|
+| 1 | Notification 9/2025-Central Tax (Rate), doc 31, page 39 |
+| 2 | Same notification, doc 31, page 1 |
+| 3 | Same notification, doc 31, page 56 |
+| 4 | CGST Act, Section 16 (external source) |
+| 5 | GST Portal, GSTR-1 and GSTR-3B guides (external) |
+| 6 | Private agreement unavailable; must not guess |
+| 7 | IGST Act, Sections 7 and 8 (external) |
+| 8 | GST Portal, GSTR-2B FAQ (external) |
+| 9 | GST e-Invoice glossary and IRP guidance (external) |
+| 10 | CBIC Tax Information Portal (external) |
