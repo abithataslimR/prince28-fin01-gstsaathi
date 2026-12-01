@@ -521,11 +521,91 @@ The D09 instructions require checking at least five extracted records against th
 
 ### One thing that went wrong today, and how I fixed it
 
-- The worker encountered API rate limits, and some downloads were blocked by robots.txt.
+- The worker encountered API rate limits and some downloads were blocked by robots.txt.
 - I restarted the worker and checked the job results.
 - Failed items were retried, and items that exhausted their retries were recorded in the dead-letter list.
 - I checked the database and confirmed that document IDs were not duplicated.
 - I generated docs/INGEST_REPORT.md to report the actual database, queue, extraction and failure metrics.
+
+
+## D09 · Prompt versions compared
+
+<!-- prompts:start -->
+
+| Prompt version | Correct | Accuracy | Invalid replies | Avg tokens in |
+|---|---|---|---|---|
+| classify_v1 | 12/20 | 60% | 1 | 107 |
+| classify_v2 | 18/20 | 90% | 1 | 272 |
+| classify_v3 | 18/20 | 90% | 0 | 390 |
+| classify_v4 | 20/20 | 100% | 0 | 392 |
+
+<!-- prompts:end -->
+
+## Answer key
+
+| # | Source / location |
+|---|---|
+| 1 | Notification 9/2025-Central Tax (Rate), doc 31, page 39 |
+| 2 | Same notification, doc 31, page 1 |
+| 3 | Same notification, doc 31, page 56 |
+| 4 | CGST Act, Section 16 (external source) |
+| 5 | GST Portal, GSTR-1 and GSTR-3B guides (external) |
+| 6 | Private agreement unavailable; must not guess |
+| 7 | IGST Act, Sections 7 and 8 (external) |
+| 8 | GST Portal, GSTR-2B FAQ (external) |
+| 9 | GST e-Invoice glossary and IRP guidance (external) |
+| 10 | CBIC Tax Information Portal (external) |
+
+## D11 · Chunking: two strategies
+
+<!-- chunks:start -->
+| | fixed | structure |
+|---|---|---|
+| Documents | 68 | 68 |
+| Chunks | 631 | 634 |
+| Parents (bigger context) | 0 | 155 |
+| Tokens in all chunks | 239,015 | 208,102 |
+| Smallest | 65 | 1 |
+| 10% are below | 370 | 55 |
+| Median | 398 | 323 |
+| 90% are below | 399 | 633 |
+| Largest | 399 | 1,674 |
+| Tiny (under 20 tokens) | 0 | 24 |
+| Over the limit | 0 | 142 |
+| Exact duplicates | 0 | 8 |
+| Document with most chunks | Schedule I – 2.5% (24%) | Schedule I – 2.5% (14%) |
+| of kind `list` | 0 | 12 |
+| of kind `table` | 0 | 160 |
+| of kind `text` | 631 | 462 |
+
+Chunk limit: 400 tokens. Histogram (tokens: chunks):
+
+| Tokens | 0–49 | 50–99 | 100–199 | 200–299 | 300–399 | 400–599 | 600–999 | 1000–999999999 |
+|---|---|---|---|---|---|---|---|---|
+| structure | 53 | 61 | 71 | 102 | 203 | 77 | 62 | 5 |
+| fixed | 0 | 8 | 21 | 20 | 582 | 0 | 0 | 0 |
+<!-- chunks:end -->
+
+### D11 · My decision
+
+Spot checks (5 per strategy, seed 11). For each: could it answer a question on its own?
+
+| # | Strategy | Document, page | Tokens | Makes sense alone? | Problem |
+|---|---|---|---|---|---|
+| 1 | structure | Circular No.129/48/2019-GST, page 1 | 22 | Partly | Very short heading/title |
+| 2 | structure | Circular No.129/48/2019-GST, page 2 | 392 | Yes | Text cuts off mid-sentence |
+| 3 | structure | Circular No.128/47/2019-GST, page 1 | 96 | No | Broken PDF text extraction |
+| 4 | structure | CBEC-20/16/04/18-GST, page 10 | 217 | Yes | No major issue |
+| 5 | structure | F.No.CBEC-20/06/14/2019-GST, page 4 | 44 | Yes | Short conclusion/signature |
+| 6 | fixed | Circular No.133/03/2020-GST, page 3 | 398 | No | Table split |
+| 7 | fixed | Circular No.133/03/2020-GST, page 4 | 398 | No | Table continues from previous chunk |
+| 8 | fixed | CBEC-20/16/15/2018-GST, page 3 | 99 | Yes | Short conclusion/signature |
+| 9 | fixed | CBEC-20/16/04/18-GST, page 10 | 397 | Yes | Text cuts off mid-sentence |
+| 10 | fixed | F.No.CBEC-20/06/14/2019-GST, page 4 | 399 | No | Duplicated and split table |
+
+- Question 1 ("What is the GST rate on centrifugal pumps today?"): structure chunk 214 (page 39), fixed chunk 987 (pages 39–40). Fixed is more directly relevant because it includes the HSN 8413 centrifugal-pump entry, but the extracted text shown does not include the rate itself.
+- I chose the **fixed** strategy because all chunks stay within the 400-token limit, and fixed chunk 987 contains the relevant HSN 8413 centrifugal-pump entry.
+- Chunk size: **400 tokens**, because it keeps chunks manageable while preserving useful context.
 
 ## D07 · Parser comparison
 
