@@ -1,0 +1,10 @@
+{"q": "What is the GST rate on centrifugal pumps today?", "expect": [{"doc": "Notification 9/2025-Central Tax (Rate)", "page": 39}]}
+{"q": "What are the conditions for claiming input tax credit under Section 16?", "expect": [{"doc": "Notification 9/2025-Central Tax (Rate)", "page": 1}]}
+{"q": "What is the due date for GSTR-3B for a monthly filer?", "expect": [{"doc": "Notification 9/2025-Central Tax (Rate)", "page": 56}]}
+{"q": "We sold pump sets from Coimbatore to a buyer in Bengaluru on 10 September 2025 and again on 25 September 2025. Which rate applies to each invoice, which notification sets it, and how is tax split?", "expect": [{"doc": "CGST Act, Section 16"}]}
+{"q": "Compare GSTR-1 and GSTR-3B: what each reports and what happens if they don't match.", "expect": [{"doc": "GST Portal, GSTR-1 and GSTR-3B guides"}]}
+{"q": "What is my company's pending input tax credit balance this month?", "expect": []}
+{"q": "When should CGST and SGST be applied instead of IGST?", "expect": [{"doc": "IGST Act, Sections 7 and 8"}]}
+{"q": "Why might a purchase invoice be missing from GSTR-2B?", "expect": [{"doc": "GSTR-2B FAQ"}]}
+{"q": "What is an IRN in the e-invoicing process?", "expect": [{"doc": "GST e-Invoice glossary"}]}
+{"q": "What should GSTSaathi do when an official notification needed to answer a question cannot be found?", "expect": [{"doc": "CBIC Tax Information Portal"}]}

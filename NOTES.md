@@ -623,3 +623,26 @@ Spot checks (5 per strategy, seed 11). For each: could it answer a question on i
 | circular-56-30-2018-gst-1003010.pdf | PyMuPDF / pypdf | 6 | 12,869 chars, 36 headings, 0 tables | 12,560 chars, 0 headings, 0 tables | 0.08 s / 0.17 s | |
 | circular-no-247-04-2025-9ad85c95.pdf | PyMuPDF / pypdf | - | FAILED: no_text_layer | FAILED: no_text_layer | 0.10 s / 0.01 s | |
 <!-- parsers:end -->
+
+## D12 · Embedding models compared
+
+<!-- embeddings:start -->
+| Model @ size | Hit@5 | MRR | Vectors | MB | ms per question | Best score: answerable (median) | unanswerable (max) |
+|---|---|---|---|---|---|---|---|
+| gemini-embedding-001 @ 768 | 0% | 0.00 | 634 | 1.9 | 157 | 0.71 | 0.68 |
+| gemini-embedding-2 @ 768 | 0% | 0.00 | 634 | 1.9 | 161 | 0.74 | 0.74 |
+
+Rank of the first right chunk for every question (- = not in the top 20):
+
+| # | Question | gemini-embedding-001 @ 768 | gemini-embedding-2 @ 768 |
+|---|---|---|---|
+| 1 | What is the GST rate on centrifugal pumps today? | - | - |
+| 2 | What are the conditions for claiming input tax credit under Section 16 | - | - |
+| 3 | What is the due date for GSTR-3B for a monthly filer? | - | - |
+| 4 | We sold pump sets from Coimbatore to a buyer in Bengaluru on 10 Septem | - | - |
+| 5 | Compare GSTR-1 and GSTR-3B: what each reports and what happens if they | - | - |
+| 6 | When should CGST and SGST be applied instead of IGST? | - | - |
+| 7 | Why might a purchase invoice be missing from GSTR-2B? | - | - |
+| 8 | What is an IRN in the e-invoicing process? | - | - |
+| 9 | What should GSTSaathi do when an official notification needed to answe | - | - |
+<!-- embeddings:end -->
