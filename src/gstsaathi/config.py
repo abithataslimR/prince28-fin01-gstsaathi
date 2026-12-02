@@ -63,7 +63,7 @@ class Settings(BaseSettings):
     embed_base_url: str = "https://generativelanguage.googleapis.com/v1beta/openai"
     embed_api_key: str = ""
     embed_batch: int = 16  # texts per request
-    embed_tpm: int = 25000  # tokens a minute (the free limit is a little higher)
+    embed_tpm: int = 20000  # tokens per minute
 
     @field_validator("database_url")
     @classmethod
