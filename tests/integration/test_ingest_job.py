@@ -121,7 +121,7 @@ async def test_a_poison_message_goes_to_the_dead_letter_list_without_retries(wor
         assert progress["status"] == "finished" and progress["counts"]["failed"] == 2
         assert {entry["attempts"] for entry in progress["dead_letter"]} == {1}
         assert len(await repo.known_ids()) == 1  # the unreadable file will not be queued again
-        assert len(await repo.failed_records()) == 2
+        assert await repo.failed_records() == []
 
 
 async def test_a_temporary_failure_is_retried_and_only_then_given_up(world):
