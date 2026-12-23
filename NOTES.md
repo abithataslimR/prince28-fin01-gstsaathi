@@ -623,3 +623,40 @@ Spot checks (5 per strategy, seed 11). For each: could it answer a question on i
 | circular-56-30-2018-gst-1003010.pdf | PyMuPDF / pypdf | 6 | 12,869 chars, 36 headings, 0 tables | 12,560 chars, 0 headings, 0 tables | 0.08 s / 0.17 s | |
 | circular-no-247-04-2025-9ad85c95.pdf | PyMuPDF / pypdf | - | FAILED: no_text_layer | FAILED: no_text_layer | 0.10 s / 0.01 s | |
 <!-- parsers:end -->
+
+## D12 · Embedding models compared
+
+<!-- embeddings:start -->
+| Model @ size | Hit@5 | MRR | Vectors | MB | ms per question | Best score: answerable (median) | unanswerable (max) |
+|---|---|---|---|---|---|---|---|
+| gemini-embedding-001 @ 256 | 88% | 0.62 | 634 | 0.6 | 173 | 0.80 | 0.75 |
+| gemini-embedding-2 @ 768 | 100% | 0.72 | 634 | 1.9 | 175 | 0.77 | 0.74 |
+| gemini-embedding-001 @ 768 | 100% | 0.78 | 634 | 1.9 | 149 | 0.74 | 0.68 |
+
+Rank of the first right chunk for every question (- = not in the top 20):
+
+| # | Question | gemini-embedding-001 @ 256 | gemini-embedding-2 @ 768 | gemini-embedding-001 @ 768 |
+|---|---|---|---|---|
+| 1 | What is the GST rate on centrifugal pumps today? | 2 | 4 | 2 |
+| 2 | What are the conditions for claiming input tax credit under Section 16 | 1 | 1 | 1 |
+| 3 | What is the due date for GSTR-3B for a monthly filer? | 2 | 2 | 2 |
+| 4 | What is the central tax rate for qualifying water-handling centrifugal | 2 | 2 | 1 |
+| 5 | How does a supplier's failure to upload invoices in GSTR-1 affect the  | 2 | 1 | 1 |
+| 6 | What refund can be claimed when a supply initially treated as intra-St | 1 | 1 | 1 |
+| 7 | How are invoices furnished through the Invoice Furnishing Facility (IF | 1 | 1 | 1 |
+| 8 | What is an IRN in the e-invoicing process? | - | 2 | 5 |
+<!-- embeddings:end -->
+
+### Model choice and observations
+
+Selected: `gemini-embedding-001 @ 768`.
+
+Both 768-dimension models achieved 100% Hit@5. I selected gemini-embedding-001 because it had a higher MRR (0.78 vs 0.72) and lower measured latency (149 ms vs 175 ms per question).
+
+**Retrieval issue:** The IRN question was difficult. The correct source appeared at rank 5 for gemini-embedding-001 @ 768, while unrelated documents ranked higher. The IRN explanation is on page 4 of the e-invoicing document.
+
+**Abstention observation:** The unanswerable company ITC-balance question (Q6) had a highest similarity score of 0.683. The lowest highest-retrieval score among answerable questions was 0.635 (IRN). Its correct document appeared at rank 5 with a score of 0.608. Therefore, a simple similarity threshold cannot reliably distinguish answerable from unanswerable questions.
+
+**Cache verification:** The second corpus run with the selected 768-dimensional configuration found 626 of 626 chunk texts already cached. It embedded 0 chunks, used 0 tokens, and sent 0 API requests.
+
+**First full-run statistics:** The original full-run request count and elapsed time were not captured.

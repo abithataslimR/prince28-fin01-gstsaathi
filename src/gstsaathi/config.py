@@ -51,10 +51,19 @@ class Settings(BaseSettings):
     ingest_rpm: float = 12.0
     ingest_job_timeout: int = 60
     ingest_max_tries: int = 3
+
     # Chunking (Day 11). Sizes are in tokens: about 4 characters each.
     chunk_strategy: Literal["fixed", "structure"] = "structure"
-    chunk_tokens: int = 400  # the most a chunk may hold
-    chunk_overlap: int = 60  # tokens repeated between two neighbours (fixed strategy only)
+    chunk_tokens: int = 400
+    chunk_overlap: int = 60
+
+    # Embeddings (Day 12). The Gemini key is used unless EMBED_API_KEY is set.
+    embed_model: str = "gemini-embedding-001"
+    embed_dims: int = 768  # the model makes 3072 numbers; we keep the first 768
+    embed_base_url: str = "https://generativelanguage.googleapis.com/v1beta/openai"
+    embed_api_key: str = ""
+    embed_batch: int = 16  # texts per request
+    embed_tpm: int = 20000  # tokens per minute
 
     @field_validator("database_url")
     @classmethod

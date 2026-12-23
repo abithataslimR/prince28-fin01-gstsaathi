@@ -1,0 +1,10 @@
+{"q":"What is the GST rate on centrifugal pumps today?","expect":[{"doc":"Schedule I – 2.5%"}]}
+{"q":"What are the conditions for claiming input tax credit under Section 16?","expect":[{"doc":"CBEC-20/16/04/18-GST"}]}
+{"q":"What is the due date for GSTR-3B for a monthly filer?","expect":[{"doc":"Circular No.141/11/2020-GST"}]}
+{"q":"What is the central tax rate for qualifying water-handling centrifugal pumps from 22 September 2025?","expect":[{"doc":"Schedule I – 2.5%"}]}
+{"q":"How does a supplier's failure to upload invoices in GSTR-1 affect the recipient's ITC claim in GSTR-3B under Rule 36(4)?","expect":[{"doc":"F. No. CBEC – 20/06/14/2019 – GST"}]}
+{"q":"What is my company's pending input tax credit balance this month?","expect":[]}
+{"q":"What refund can be claimed when a supply initially treated as intra-State is later held to be inter-State?","expect":[{"doc":"Circular No. 162/18/2021-GST"}]}
+{"q":"How are invoices furnished through the Invoice Furnishing Facility (IFF) reflected in GSTR-2B under the QRMP scheme?","expect":[{"doc":"Circular No. 143/13/2020- GST"}]}
+{"q":"What is an IRN in the e-invoicing process?","expect":[{"doc":"F. No. CBIC-20001/8/2021-GST"}]}
+{"q":"What should GSTSaathi do when an official notification needed to answer a question cannot be found?","expect":[]}
